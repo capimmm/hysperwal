@@ -1,0 +1,34 @@
+[package]
+name = "setup-hysperwal"
+version = "1.2.0"
+edition = "2021"
+description = "Instalador oficial do Hysperwal para Windows 10"
+
+[features]
+default = []
+embed-payload = []
+
+[dependencies]
+tao = "0.38"
+wry = "0.58"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+flate2 = "1.1"
+rfd = "0.18"
+
+[dependencies.windows]
+version = "0.61"
+features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_System_Com",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+]
+
+[build-dependencies]
+flate2 = "1.1"
+winres = "0.1"

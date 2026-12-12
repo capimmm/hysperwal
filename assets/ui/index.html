@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hysperwal</title>
+  <style>__CSS_PLACEHOLDER__</style>
+</head>
+<body>
+  <div class="janela" id="janela">
+    <canvas id="fundo"></canvas>
+
+    <!-- Barra ondulada preta baseada no desenho original -->
+    <header class="barra" id="drag-bar">
+      <svg class="barra-wave" viewBox="0 0 418 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H418V22C410 18 395 19 370 18C340 17 300 14 260 14.5C230 15 215 19 180 18.5C140 18 100 16 50 17C25 17.5 10 21 0 27Z" />
+      </svg>
+
+      <div class="brand-cluster">
+        <span class="brand-dot" id="header-dot"></span><img src="data:image/png;base64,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" width="20" height="20" alt="" style="margin-right:6px;border-radius:5px">
+        <span class="brand-name">Hysperwal</span>
+        <span class="brand-pill" id="header-status-pill">Renderizando</span>
+      </div>
+
+      <div class="botoes">
+        <button class="botao" id="btn-quick-mute" title="Silenciar / Ativar som do wallpaper" aria-label="Som">
+          <svg id="icon-sound-on" viewBox="0 0 14 14"><path d="M2 5.2h2.4L7.4 2.6v8.8L4.4 8.8H2z" fill="currentColor" stroke="none"/><path d="M9.2 4.6a3.4 3.4 0 010 4.8M10.8 3a5.6 5.6 0 010 8"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 14 14"><path d="M2 5.2h2.4L7.4 2.6v8.8L4.4 8.8H2z" fill="currentColor" stroke="none"/><line x1="9.6" y1="5" x2="12.6" y2="9"/><line x1="12.6" y1="5" x2="9.6" y2="9"/></svg>
+        </button>
+        <button class="botao" id="btn-quick-pause" title="Pausar / Retomar wallpaper" aria-label="Pausar ou Retomar">
+          <svg id="icon-pause" viewBox="0 0 14 14"><rect x="3" y="2.5" width="2.6" height="9" rx="1" fill="currentColor" stroke="none"/><rect x="8.4" y="2.5" width="2.6" height="9" rx="1" fill="currentColor" stroke="none"/></svg>
+          <svg id="icon-play" class="hidden" viewBox="0 0 14 14"><polygon points="3.5,2 12,7 3.5,12" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button class="botao" id="minimizar" aria-label="Minimizar" title="Minimizar">
+          <svg viewBox="0 0 14 14"><line x1="2" y1="7" x2="12" y2="7" /></svg>
+        </button>
+        <button class="botao" id="maximizar" aria-label="Maximizar" title="Maximizar">
+          <svg class="icone-maximizar" viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" rx="1.5" /></svg>
+          <svg class="icone-restaurar" viewBox="0 0 14 14"><rect x="2" y="5" width="7" height="7" rx="1" /><path d="M5 5V2h7v7H9" /></svg>
+        </button>
+        <button class="botao fechar" id="fechar" aria-label="Fechar" title="Fechar">
+          <svg viewBox="0 0 14 14"><line x1="2.5" y1="2.5" x2="11.5" y2="11.5" /><line x1="11.5" y1="2.5" x2="2.5" y2="11.5" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <!-- Conteúdo principal animado -->
+      <section class="viewport" id="viewport">
+
+        <!-- ABA 1: GALERIA -->
+        <div class="tab-panel active" data-tab="gallery">
+          <div class="glass-card hero-bar stagger-1">
+            <div class="hero-copy">
+              <h1>Seus Papeis de Parede</h1>
+              <p>Suporte nativo a Imagens, GIFs, Vídeos (MP4, WebM, MKV, MOV) e Shaders WebGL.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="glass-btn primary" id="btn-import">
+                <svg viewBox="0 0 20 20"><path d="M10 3v10m0-10L6 7m4-4l4 4M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                <span>Adicionar Mídia</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-row stagger-2">
+            <div class="pill-group" id="media-filters">
+              <button class="filter-pill active" data-filter="all">Todos</button>
+              <button class="filter-pill" data-filter="shader">Shaders</button>
+              <button class="filter-pill" data-filter="video">Vídeos</button>
+              <button class="filter-pill" data-filter="animated_image">GIFs</button>
+              <button class="filter-pill" data-filter="image">Imagens</button>
+              <button class="filter-pill" data-filter="fav">★ Favoritos</button>
+              <button class="filter-pill" data-filter="hist">Baixados</button>
+            </div>
+            <div class="drop-hint glass-badge">
+              <span>Arraste arquivos para cá</span>
+            </div>
+          </div>
+
+          <div class="wallpaper-grid stagger-3" id="wallpaper-grid"></div>
+        </div>
+
+        <!-- ABA: BIBLIOTECA (online, Steam e comunidade) -->
+        <div class="tab-panel" data-tab="library">
+          <div class="glass-card lib-head stagger-1">
+            <div class="pill-group" id="lib-sources">
+              <button class="filter-pill active" data-src="wallhaven">Wallhaven</button>
+              <button class="filter-pill" data-src="steam">Steam</button>
+              <button class="filter-pill" data-src="community">Comunidade</button>
+            </div>
+            <form class="lib-search" id="lib-search-form" autocomplete="off">
+              <input id="lib-query" type="text" placeholder="Buscar wallpapers..." spellcheck="false" />
+              <button class="glass-btn primary" type="submit">Buscar</button>
+            </form>
+            <div class="lib-filters" id="lib-filters">
+              <select id="f-sort" class="text-field"><option value="popular">Populares</option><option value="recent">Recentes</option><option value="relevance">Relevância</option></select>
+              <select id="f-res" class="text-field"><option value="">Resolução: FHD+</option><option value="hd">HD+</option><option value="fhd">FHD+</option><option value="qhd">QHD+</option><option value="4k">4K+</option><option value="8k">8K</option></select>
+              <select id="f-ratio" class="text-field"><option value="">Proporção: todas</option><option value="16x9">16:9</option><option value="16x10">16:10</option><option value="21x9">21:9</option><option value="32x9">32:9</option></select>
+              <select id="f-cat" class="text-field"><option value="">Categoria: todas</option><option value="anime">Anime</option><option value="gaming">Games</option><option value="nature">Natureza</option><option value="cars">Carros</option><option value="abstract">Abstrato</option><option value="minimalist">Minimalista</option><option value="space">Espaço</option><option value="architecture">Arquitetura</option></select>
+            </div>
+            <button class="glass-btn" id="steam-import-all" type="button">Importar todos compatíveis</button>
+          </div>
+
+          <div class="lib-notice hidden" id="lib-notice"></div>
+
+          <div class="glass-card community-card hidden" id="community-card">
+            <div class="community-grid">
+              <div>
+                <span class="card-kicker">SEU ENDEREÇO NA COMUNIDADE</span>
+                <h2 id="community-addr">—</h2>
+                <p id="community-state">Compartilhamento desligado.</p>
+              </div>
+              <div class="community-actions">
+                <button class="glass-btn" id="btn-share-toggle" type="button">Ligar compartilhamento</button>
+                <button class="glass-btn subtle" id="btn-community-refresh" type="button">Procurar de novo</button>
+              </div>
+            </div>
+            <form class="lib-search" id="community-connect-form" autocomplete="off">
+              <input id="community-ip" type="text" placeholder="Conectar por IP:porta (VPN / amigo)  ex: 26.10.4.2:47820" spellcheck="false" />
+              <button class="glass-btn" type="submit">Conectar</button>
+            </form>
+          </div>
+
+          <div class="wallpaper-grid" id="lib-grid"></div>
+          <div class="lib-more"><button class="glass-btn hidden" id="lib-more" type="button">Carregar mais</button></div>
+        </div>
+
+        <!-- ABA 2: AJUSTES VISUAIS -->
+        <div class="tab-panel" data-tab="visual">
+          <div class="two-col">
+            <div class="glass-card preview-card stagger-1">
+              <div class="card-head">
+                <span class="card-kicker">EM EXECUÇÃO</span>
+                <span class="glass-badge" id="active-backend-badge">Motor GPU</span>
+              </div>
+              <div class="live-preview-box" id="live-preview-box">
+                <div class="preview-overlay-info">
+                  <strong id="active-title">—</strong>
+                  <span id="active-kind-label">—</span>
+                </div>
+              </div>
+              <div class="preview-controls">
+                <button class="glass-btn full" id="btn-toggle-pause-big">
+                  <span id="pause-big-label">Pausar Wallpaper</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card controls-card stagger-2">
+              <div class="control-block">
+                <label class="control-label">Monitor de Destino</label>
+                <div class="segmented-bar" id="monitor-selector"></div>
+              </div>
+
+              <div class="control-block">
+                <label class="control-label">Enquadramento</label>
+                <div class="segmented-bar" id="fit-selector">
+                  <button class="seg-btn" data-fit="cover">Preencher</button>
+                  <button class="seg-btn" data-fit="contain">Conter</button>
+                  <button class="seg-btn" data-fit="fill">Esticar</button>
+                  <button class="seg-btn" data-fit="center">Centro</button>
+                </div>
+              </div>
+
+              <div class="sliders-grid">
+                <div class="slider-item">
+                  <div class="slider-top"><span>Brilho</span><strong id="val-brightness">100%</strong></div>
+                  <input type="range" id="rng-brightness" min="40" max="160" value="100" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-top"><span>Contraste</span><strong id="val-contrast">100%</strong></div>
+                  <input type="range" id="rng-contrast" min="40" max="160" value="100" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-top"><span>Saturação</span><strong id="val-saturate">100%</strong></div>
+                  <input type="range" id="rng-saturate" min="0" max="200" value="100" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-top"><span>Desfoque</span><strong id="val-blur">0 px</strong></div>
+                  <input type="range" id="rng-blur" min="0" max="24" value="0" />
+                </div>
+                <div class="slider-item">
+                  <div class="slider-top"><span>Velocidade</span><strong id="val-speed">1.00x</strong></div>
+                  <input type="range" id="rng-speed" min="25" max="250" value="100" />
+                </div>
+              </div>
+
+              <div class="sound-block">
+                <label class="control-label">Som do wallpaper</label>
+                <div class="sound-row">
+                  <button class="glass-btn subtle" id="btn-mute-big" type="button">
+                    <span id="mute-big-label">Silenciar</span>
+                  </button>
+                  <div class="slider-item grow">
+                    <div class="slider-top"><span>Volume</span><strong id="val-volume">40%</strong></div>
+                    <input type="range" id="rng-volume" min="0" max="100" value="40" />
+                  </div>
+                </div>
+                <p class="hint">Vale para vídeos e wallpapers HTML. O som para junto com o wallpaper quando uma janela cobre a área de trabalho.</p>
+              </div>
+
+              <div class="actions-end">
+                <button class="glass-btn subtle" id="btn-reset-visual">Restaurar Padrões</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 3: DESEMPENHO -->
+        <div class="tab-panel" data-tab="performance">
+          <div class="glass-card auto-card stagger-1">
+            <div class="auto-head">
+              <div class="auto-copy">
+                <span class="card-kicker">DESEMPENHO AUTOMÁTICO</span>
+                <h2 id="auto-title">Melhores configurações para este PC</h2>
+                <p id="auto-desc">Detectando hardware...</p>
+              </div>
+              <label class="toggle-row bare">
+                <input type="checkbox" id="chk-auto" />
+                <span class="glass-switch"></span>
+              </label>
+            </div>
+            <div class="auto-chips" id="auto-chips"></div>
+          </div>
+          <div id="perf-manual" class="perf-manual">
+          <div class="telemetry-row stagger-1">
+            <div class="glass-card ring-card">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 80 80">
+                  <circle class="ring-bg" cx="40" cy="40" r="32"/>
+                  <circle class="ring-fg" id="ring-fps" cx="40" cy="40" r="32"/>
+                </svg>
+                <div class="ring-center">
+                  <span id="stat-fps">60</span>
+                  <small>FPS</small>
+                </div>
+              </div>
+              <div class="ring-meta">
+                <strong>Taxa Atual</strong>
+                <span id="stat-engine">Renderizando</span>
+              </div>
+            </div>
+
+            <div class="glass-card ring-card">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 80 80">
+                  <circle class="ring-bg" cx="40" cy="40" r="32"/>
+                  <circle class="ring-fg" id="ring-ram" cx="40" cy="40" r="32"/>
+                </svg>
+                <div class="ring-center">
+                  <span id="stat-ram">24</span>
+                  <small>MB</small>
+                </div>
+              </div>
+              <div class="ring-meta">
+                <strong>Uso de Memória</strong>
+                <span id="stat-backend">Motor Nativo</span>
+              </div>
+            </div>
+
+            <div class="glass-card status-summary-card">
+              <span class="card-kicker">ECONOMIA INTELIGENTE</span>
+              <h2 id="stat-pause-title">Ativo no Desktop</h2>
+              <p id="stat-pause-desc">Pausa automaticamente quando uma janela cobre a área de trabalho.</p>
+            </div>
+          </div>
+
+          <div class="two-col stagger-2">
+            <div class="glass-card">
+              <label class="control-label">Parar de renderizar quando houver janela na frente</label>
+              <div class="choice-stack" id="occlusion-modes">
+                <button class="choice-pill" data-mode="window_covering">
+                  <div>
+                    <strong>Janela na frente ou maximizada</strong>
+                    <span>Pausa quando janelas cobrem o desktop (Recomendado)</span>
+                  </div>
+                </button>
+                <button class="choice-pill" data-mode="fullscreen">
+                  <div>
+                    <strong>Somente aplicativos em tela cheia</strong>
+                    <span>Pausa apenas em jogos e vídeos em tela cheia</span>
+                  </div>
+                </button>
+                <button class="choice-pill" data-mode="any_focused_window">
+                  <div>
+                    <strong>Qualquer janela em foco</strong>
+                    <span>Economia máxima: só anima quando o desktop está focado</span>
+                  </div>
+                </button>
+                <button class="choice-pill" data-mode="never">
+                  <div>
+                    <strong>Nunca pausar automaticamente</strong>
+                    <span>Mantém renderização contínua em segundo plano</span>
+                  </div>
+                </button>
+              </div>
+
+              <div class="slider-item mt-14" id="cover-threshold-wrap">
+                <div class="slider-top">
+                  <span>Cobertura mínima para pausar</span>
+                  <strong id="val-threshold">75%</strong>
+                </div>
+                <input type="range" id="rng-threshold" min="30" max="100" value="75" />
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <label class="control-label">Limite de FPS do Wallpaper</label>
+              <div class="segmented-bar" id="fps-selector">
+                <button class="seg-btn" data-fps="15">15</button>
+                <button class="seg-btn" data-fps="24">24</button>
+                <button class="seg-btn" data-fps="30">30</button>
+                <button class="seg-btn" data-fps="60">60</button>
+                <button class="seg-btn" data-fps="0">Máx</button>
+              </div>
+
+              <div class="toggles-list mt-14">
+                <label class="toggle-row">
+                  <span>Continuar animando com este app aberto</span>
+                  <input type="checkbox" id="chk-keep-ui" />
+                  <span class="glass-switch"></span>
+                </label>
+                <label class="toggle-row">
+                  <span>Pausar na bateria (notebook)</span>
+                  <input type="checkbox" id="chk-battery" />
+                  <span class="glass-switch"></span>
+                </label>
+                <label class="toggle-row">
+                  <span>Pausar no modo Economia de Energia</span>
+                  <input type="checkbox" id="chk-battery-saver" />
+                  <span class="glass-switch"></span>
+                </label>
+                <label class="toggle-row">
+                  <span>Pausar ao bloquear tela (Win + L)</span>
+                  <input type="checkbox" id="chk-lock" />
+                  <span class="glass-switch"></span>
+                </label>
+                <label class="toggle-row">
+                  <span>Modo baixa memória (otimiza GIFs longos)</span>
+                  <input type="checkbox" id="chk-low-mem" />
+                  <span class="glass-switch"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- ABA 4: SISTEMA -->
+        <div class="tab-panel" data-tab="system">
+          <div class="two-col stagger-1">
+            <div class="glass-card">
+              <label class="control-label">Integração com Windows 10</label>
+              <div class="toggles-list">
+                <label class="toggle-row">
+                  <span>Iniciar junto com o Windows</span>
+                  <input type="checkbox" id="chk-autostart" />
+                  <span class="glass-switch"></span>
+                </label>
+                <label class="toggle-row">
+                  <span>Minimizar para bandeja (Tray) ao fechar</span>
+                  <input type="checkbox" id="chk-tray-close" />
+                  <span class="glass-switch"></span>
+                </label>
+                <label class="toggle-row">
+                  <span>Iniciar minimizado na bandeja</span>
+                  <input type="checkbox" id="chk-start-min" />
+                  <span class="glass-switch"></span>
+                </label>
+              </div>
+
+              <div class="slider-item mt-14">
+                <div class="slider-top">
+                  <span>Velocidade das ondas do app</span>
+                  <strong id="val-ui-wave">1.0x</strong>
+                </div>
+                <input type="range" id="rng-ui-wave" min="0" max="250" value="100" />
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <label class="control-label">Comunidade</label>
+              <div class="toggles-list">
+                <label class="toggle-row">
+                  <span>Compartilhar meus wallpapers marcados (online)</span>
+                  <input type="checkbox" id="chk-share" />
+                  <span class="glass-switch"></span>
+                </label>
+              </div>
+              <div class="field-row mt-14">
+                <label class="field-label" for="inp-nick">Seu apelido</label>
+                <input class="text-field" id="inp-nick" type="text" maxlength="24" spellcheck="false" />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inp-wallhaven">Chave Wallhaven (opcional, guardada cifrada no Windows)</label>
+                <input class="text-field" id="inp-wallhaven" type="password" placeholder="Cole sua chave" spellcheck="false" />
+              </div>
+              <p class="hint">Só os itens que você marcar com o ícone de compartilhar ficam visíveis, e somente para leitura.</p>
+            </div>
+
+            <div class="glass-card about-card">
+              <span class="card-kicker">HYSPERWALWALLPAPER v1.1</span>
+              <h2>Motor Nativo em Rust</h2>
+              <p>Arquitetura híbrida Win32 WorkerW + GDI/Direct2D para imagens/GIFs e GPU WebGL/Video com streaming HTTP Range para consumo mínimo de CPU e RAM.</p>
+              <div class="about-actions">
+                <button class="glass-btn" id="btn-restore-desktop">Restaurar Desktop Padrão</button>
+                <button class="glass-btn subtle" id="btn-quit-app">Encerrar Totalmente</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de Navegação Liquid Glass Flutuante (estilo dock com lente deslizante) -->
+      <nav class="liquid-dock" id="liquid-dock" aria-label="Navegação Principal">
+        <div class="dock-lens" id="dock-lens"></div>
+        <button class="dock-item active" data-target="gallery">
+          <svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.6"/></svg>
+          <span>Galeria</span>
+        </button>
+        <button class="dock-item" data-target="library">
+          <svg viewBox="0 0 20 20"><path d="M10 3v9m0 0l-3.4-3.4M10 12l3.4-3.4M4 15v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>
+          <span>Biblioteca</span>
+        </button>
+        <button class="dock-item" data-target="visual">
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v2.2m0 10.6v2.2M2.5 10h2.2m10.6 0h2.2M4.7 4.7l1.5 1.5m7.6 7.6l1.5 1.5M15.3 4.7l-1.5 1.5m-7.6 7.6l-1.5 1.5"/></svg>
+          <span>Ajustes</span>
+        </button>
+        <button class="dock-item" data-target="performance">
+          <svg viewBox="0 0 20 20"><path d="M10 15.5a6.5 6.5 0 116.5-6.5M10 10l4.2-3.2"/><circle cx="10" cy="10" r="1.4"/></svg>
+          <span>Desempenho</span>
+        </button>
+        <button class="dock-item" data-target="system">
+          <svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 17h6m-3-3v3"/></svg>
+          <span>Sistema</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- Alça discreta de redimensionamento -->
+    <div class="resize-grip" id="resize-grip" title="Redimensionar"></div>
+
+    <!-- Overlay de Arrastar e Soltar -->
+    <div class="drop-overlay hidden" id="drop-overlay">
+      <div class="glass-card drop-modal">
+        <h2>Solte para adicionar ao Hysperwal</h2>
+        <p>Imagens, GIFs, WebP animado, Vídeos (MP4, WebM, MKV, MOV) ou HTML</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script>__JS_PLACEHOLDER__</script>
+</body>
+</html>

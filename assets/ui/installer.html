@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instalar Hysperwal</title>
+<style>
+  :root {
+    --raio-janela: 22px;
+    --borda-janela: 1px;
+    --altura-topo: 52px;
+    --btn-largura: 34px;
+    --btn-altura: 24px;
+    --btn-icone: 14px;
+    --btn-raio: 7px;
+    --spring: cubic-bezier(0.22, 1.26, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: transparent;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    color: #f6f7f9; user-select: none;
+  }
+  .janela {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    border-radius: var(--raio-janela); isolation: isolate; background: #555;
+    display: flex; flex-direction: column;
+    animation: popIn .45s var(--spring) both;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+  .janela::after {
+    content: ""; position: absolute; inset: 0;
+    border: var(--borda-janela) solid #000; border-radius: inherit;
+    pointer-events: none; z-index: 20;
+  }
+  #fundo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+
+  .barra {
+    position: relative; height: var(--altura-topo); flex-shrink: 0; z-index: 10; cursor: grab;
+  }
+  .barra:active { cursor: grabbing; }
+  .barra > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #000; pointer-events: none; }
+  .brand {
+    position: relative; z-index: 2; padding: 7px 18px 0;
+    font-size: 13px; font-weight: 650; color: #fff; pointer-events: none;
+  }
+  .botoes {
+    position: absolute; top: 5px; right: 14px; z-index: 4; display: flex; gap: 4px;
+  }
+  .botao {
+    width: var(--btn-largura); height: var(--btn-altura); display: grid; place-items: center;
+    color: #fff; background: transparent; border: none; border-radius: var(--btn-raio); cursor: pointer;
+    transition: background .2s, color .2s, transform .12s;
+  }
+  .botao svg { width: var(--btn-icone); height: var(--btn-icone); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .botao:hover { background: rgba(255,255,255,.25); }
+  .botao:active { transform: scale(.9); }
+  .fechar:hover { background: #fff; color: #000; }
+
+  .main {
+    flex: 1; padding: 8px 22px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+
+  .glass-card {
+    border-radius: 22px; padding: 18px 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,.18) 0%, rgba(15,16,19,.58) 100%);
+    backdrop-filter: blur(26px) saturate(150%);
+    border: 1px solid rgba(255,255,255,.32);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 16px 36px rgba(0,0,0,.3);
+  }
+  .hero h1 { font-size: 21px; font-weight: 750; letter-spacing: -0.01em; }
+  .hero p { font-size: 12.5px; color: rgba(255,255,255,.76); margin-top: 4px; line-height: 1.45; }
+
+  .path-row {
+    display: flex; gap: 8px; align-items: center; margin-top: 12px;
+  }
+  .path-box {
+    flex: 1; padding: 9px 12px; border-radius: 13px;
+    background: rgba(0,0,0,.34); border: 1px solid rgba(255,255,255,.2);
+    font-size: 12px; color: rgba(255,255,255,.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .glass-btn {
+    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.16); color: #fff; font-size: 12.5px; font-weight: 650;
+    cursor: pointer; transition: transform .2s var(--spring), background .2s;
+  }
+  .glass-btn:hover { background: rgba(255,255,255,.26); transform: translateY(-1px); }
+  .glass-btn:active { transform: scale(.96); }
+  .glass-btn.primary {
+    background: linear-gradient(135deg, #fff, #dde4ec); color: #090a0c; border-color: #fff;
+    padding: 11px 22px; font-size: 13.5px;
+    box-shadow: 0 8px 24px rgba(255,255,255,.22);
+  }
+  .glass-btn:disabled { opacity: .55; pointer-events: none; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-radius: 14px;
+    background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.15);
+    font-size: 12.5px; cursor: pointer;
+  }
+  .toggle-row input { display: none; }
+  .sw {
+    position: relative; width: 40px; height: 22px; border-radius: 999px;
+    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.28); transition: background .22s;
+  }
+  .sw::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; transition: transform .26s var(--spring), background .2s;
+  }
+  .toggle-row input:checked + .sw { background: #fff; border-color: #fff; }
+  .toggle-row input:checked + .sw::after { transform: translateX(18px); background: #0a0b0d; }
+
+  .progress-wrap { margin-top: 10px; display: none; flex-direction: column; gap: 7px; }
+  .progress-wrap.show { display: flex; }
+  .bar-track {
+    height: 8px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #e2e8f0, #fff);
+    transition: width .35s ease;
+  }
+  .status-txt { font-size: 12px; color: rgba(255,255,255,.84); }
+
+  .footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ver { font-size: 11px; color: rgba(255,255,255,.65); }
+</style>
+</head>
+<body>
+  <div class="janela">
+    <canvas id="fundo"></canvas>
+    <header class="barra" id="drag-bar">
+      <svg viewBox="0 0 418 28" preserveAspectRatio="none"><path d="M0 0H418V22C410 18 395 19 370 18C340 17 300 14 260 14.5C230 15 215 19 180 18.5C140 18 100 16 50 17C25 17.5 10 21 0 27Z"/></svg>
+      <div class="brand"><img src="data:image/png;base64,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" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:6px;border-radius:4px">Hysperwal Setup</div>
+      <div class="botoes">
+        <button class="botao" id="btn-min" title="Minimizar"><svg viewBox="0 0 14 14"><line x1="2" y1="7" x2="12" y2="7"/></svg></button>
+        <button class="botao fechar" id="btn-close" title="Fechar"><svg viewBox="0 0 14 14"><line x1="2.5" y1="2.5" x2="11.5" y2="11.5"/><line x1="11.5" y1="2.5" x2="2.5" y2="11.5"/></svg></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="glass-card hero">
+        <h1>Instalar Hysperwal</h1>
+        <p>Motor nativo em Rust para Windows 10 com suporte a vídeos, GIFs, imagens, shaders e pausa inteligente ao cobrir o desktop.</p>
+        <div class="path-row">
+          <div class="path-box" id="install-path">C:\Users\...\AppData\Local\Hysperwal</div>
+          <button class="glass-btn" id="btn-browse">Alterar...</button>
+        </div>
+      </div>
+
+      <div class="glass-card opts" id="opts-box">
+        <label class="toggle-row">
+          <span>Criar atalho na Área de Trabalho</span>
+          <input type="checkbox" id="opt-desktop" checked /><span class="sw"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Criar atalho no Menu Iniciar</span>
+          <input type="checkbox" id="opt-startmenu" checked /><span class="sw"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Iniciar junto com o Windows 10</span>
+          <input type="checkbox" id="opt-autostart" checked /><span class="sw"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Abrir Hysperwal ao concluir</span>
+          <input type="checkbox" id="opt-launch" checked /><span class="sw"></span>
+        </label>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+          <div class="status-txt" id="status-txt">Preparando instalação...</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="ver">v1.2.0 • Nativo x64 • Sem necessidade de Admin</span>
+        <button class="glass-btn primary" id="btn-install">Instalar Agora</button>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  const ipc = (obj) => window.ipc && window.ipc.postMessage(JSON.stringify(obj));
+
+  document.getElementById('drag-bar').addEventListener('mousedown', (e) => {
+    if (!e.target.closest('.botoes') && e.button === 0) ipc({ type: 'drag' });
+  });
+  document.getElementById('btn-min').onclick = () => ipc({ type: 'minimize' });
+  document.getElementById('btn-close').onclick = () => ipc({ type: 'close' });
+  document.getElementById('btn-browse').onclick = () => ipc({ type: 'browse' });
+
+  const btnInstall = document.getElementById('btn-install');
+  let finished = false;
+  btnInstall.onclick = () => {
+    if (finished) {
+      ipc({ type: 'launch_and_exit' });
+      return;
+    }
+    btnInstall.disabled = true;
+    document.getElementById('btn-browse').disabled = true;
+    document.getElementById('progress-wrap').classList.add('show');
+    ipc({
+      type: 'install',
+      desktop_shortcut: document.getElementById('opt-desktop').checked,
+      startmenu_shortcut: document.getElementById('opt-startmenu').checked,
+      autostart: document.getElementById('opt-autostart').checked,
+      launch_after: document.getElementById('opt-launch').checked,
+    });
+  };
+
+  window.__SETUP_INIT = (data) => {
+    document.getElementById('install-path').textContent = data.install_dir;
+  };
+  window.__SETUP_PATH = (p) => {
+    document.getElementById('install-path').textContent = p;
+  };
+  window.__SETUP_PROGRESS = (pct, msg, done, err) => {
+    document.getElementById('progress-wrap').classList.add('show');
+    document.getElementById('bar-fill').style.width = `${pct}%`;
+    document.getElementById('status-txt').textContent = msg;
+    if (err) {
+      btnInstall.disabled = false;
+      document.getElementById('btn-browse').disabled = false;
+      btnInstall.textContent = 'Tentar Novamente';
+    } else if (done) {
+      finished = true;
+      btnInstall.disabled = false;
+      btnInstall.textContent = 'Concluir';
+    }
+  };
+
+  // WebGL fundo animado
+  const canvas = document.getElementById('fundo');
+  const gl = canvas.getContext('webgl');
+  if (gl) {
+    const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
+    const fs = `
+      precision highp float; uniform vec2 tela; uniform float t;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float ruido(vec2 p){
+        vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+      }
+      void main(){
+        vec2 uv = gl_FragCoord.xy / tela;
+        float a = ruido(uv*vec2(1.8,2.2) + vec2(t*.55, t*.22));
+        float b = ruido(uv*vec2(2.6,3.0) - vec2(t*.42, -t*.30) + a);
+        float y = uv.y + .13 + (a-.5)*.50 + (b-.5)*.36 + sin(uv.x*4.0 + t*1.30)*.085 + sin(uv.x*7.0 - t*0.90)*.040;
+        float c = mix(.015, .20, smoothstep(.08, .42, y));
+        c = mix(c, .50, smoothstep(.38, .68, y));
+        c = mix(c, .94, smoothstep(.66, 1.02, y));
+        c += (hash(gl_FragCoord.xy) - .5) / 128.;
+        gl_FragColor = vec4(vec3(c), 1.);
+      }`;
+    const c = (tp, src) => { const s = gl.createShader(tp); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, c(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, c(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p); gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const uT = gl.getUniformLocation(p, 'tela'), uTime = gl.getUniformLocation(p, 't');
+    const draw = (ms) => {
+      const d = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      gl.uniform2f(uT, w, h); gl.uniform1f(uTime, ms / 1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
+  ipc({ type: 'ready' });
+})();
+</script>
+</body>
+</html>
