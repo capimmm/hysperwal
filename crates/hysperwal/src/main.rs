@@ -4,6 +4,7 @@ mod community;
 mod config;
 mod engine;
 mod online;
+mod supabase;
 mod win32;
 
 use community::{Community, PeerItem};
@@ -81,10 +82,23 @@ enum IpcCommand {
         #[serde(default)]
         category: String,
     },
+    SupabaseSearch {
+        query: String,
+        page: u32,
+        #[serde(default)]
+        request_id: u64,
+        #[serde(default)]
+        category: String,
+        #[serde(default)]
+        resolution: String,
+        #[serde(default)]
+        ratio: String,
+    },
     SetApiKey { provider: String, key: String },
     ToggleFavorite { id: String },
     SetWindowsWallpaper { id: String },
     OnlineDownload { provider: String, entry: OnlineEntry },
+    SupabaseDownload { id: String },
     SteamScan,
     SteamImport { ids: Vec<String> },
     CommunityRefresh,
@@ -602,6 +616,17 @@ fn main() {
                                 let params = online::SearchParams { query, page, sort, res, ratio, category };
                                 online::spawn_search(ctx.clone(), provider, params, key);
                             }
+                            IpcCommand::SupabaseSearch { query, page, request_id, category, resolution, ratio } => {
+                                let params = supabase::SearchParams {
+                                    query,
+                                    page,
+                                    category,
+                                    resolution,
+                                    ratio,
+                                    request_id,
+                                };
+                                supabase::spawn_search(ctx.clone(), params);
+                            }
                             IpcCommand::SetApiKey { provider, key } => {
                                 if provider == "wallhaven" {
                                     let mut c = config.lock().unwrap();
@@ -634,6 +659,9 @@ fn main() {
                             }
                             IpcCommand::OnlineDownload { provider, entry } => {
                                 online::spawn_download(ctx.clone(), provider, entry);
+                            }
+                            IpcCommand::SupabaseDownload { id } => {
+                                supabase::spawn_download(ctx.clone(), id);
                             }
                             IpcCommand::SteamScan => {
                                 let list = online::steam_scan(&ctx);

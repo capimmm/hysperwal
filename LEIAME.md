@@ -15,6 +15,7 @@ De dois cliques em `build.bat` (precisa do Rust). Saida em `dist\`: `hysperwal.e
   proporcao (16:9, 16:10, 21:9, 32:9), categorias, ordenacao, cache de 10 min, limite de 45 req/min.
   Chave opcional, guardada cifrada com DPAPI do Windows.
 - Favoritos, historico de baixados, "definir como papel de parede do Windows" (imagens).
+- Biblioteca HySper Wal: pesquisa wallpapers aprovados no Supabase, baixa a imagem original e permite aplica-la como papel de parede estatico do Windows.
 - Steam: importa do seu PC o que voce ja assinou no Workshop (nao baixa nem redistribui nada).
 - Comunidade: PCs na mesma rede/VPN com compartilhamento ligado.
 

@@ -348,7 +348,7 @@
     ipc({ type: 'update_system', system: state.config.system });
   }
 
-  const ORIGIN_LABEL = { steam: 'Steam', wallhaven: 'Wallhaven', community: 'Comunidade' };
+  const ORIGIN_LABEL = { steam: 'Steam', wallhaven: 'Wallhaven', community: 'Comunidade', hysperwal: 'HySper Wal' };
 
   function kindLabel(kind) {
     switch (kind) {
@@ -681,7 +681,7 @@
   }
 
   // ===== Biblioteca (online, Steam e comunidade) =====
-  const lib = { src: 'wallhaven', query: '', page: 1, steam: [], loaded: false, seen: new Set(), busy: false, end: false };
+  const lib = { src: 'wallhaven', query: '', page: 1, requestId: 0, steam: [], loaded: false, seen: new Set(), busy: false, end: false };
   const libGrid = document.getElementById('lib-grid');
   const libNotice = document.getElementById('lib-notice');
   const libMore = document.getElementById('lib-more');
@@ -689,6 +689,9 @@
   const queryInput = document.getElementById('lib-query');
   const communityCard = document.getElementById('community-card');
   const steamAll = document.getElementById('steam-import-all');
+  const categoryFilter = document.getElementById('f-cat');
+  const wallhavenCategories = Array.from(categoryFilter.options, (option) => option.cloneNode(true));
+  const hysperwalCategories = ['Anime', 'Natureza', 'Jogos', 'Abstrato', 'Minimalista', 'Espaço', 'Cidade', 'Carros', 'Outros'];
   const dlButtons = {};
 
   const safeName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60);
@@ -717,6 +720,7 @@
       const img = document.createElement('img');
       img.referrerPolicy = 'no-referrer';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.src = o.thumb;
       img.onerror = () => { img.remove(); ph(); };
       thumb.appendChild(img);
@@ -761,7 +765,9 @@
       libGrid.appendChild(makeLibCard({
         thumb: e.thumb, title: e.title, info: e.info, video: e.kind === 'video',
         btn: have ? 'Na biblioteca ✓' : 'Baixar', disabled: have, key: e.id,
-        onClick: () => ipc({ type: 'online_download', provider, entry: e }),
+        onClick: () => ipc(provider === 'hysperwal'
+          ? { type: 'supabase_download', id: e.id }
+          : { type: 'online_download', provider, entry: e }),
       }));
     }
   }
@@ -777,6 +783,20 @@
         type: 'online_search', provider: lib.src, query: lib.query, page,
         sort: document.getElementById('f-sort').value, res: document.getElementById('f-res').value,
         ratio: document.getElementById('f-ratio').value, category: document.getElementById('f-cat').value,
+      });
+    } else if (lib.src === 'hysperwal') {
+      if (page === 1) { lib.seen = new Set(); lib.end = false; }
+      lib.busy = true;
+      showNotice(page === 1 ? 'Buscando na biblioteca HySper Wal...' : 'Carregando mais wallpapers...');
+      libMore.classList.add('hidden');
+      ipc({
+        type: 'supabase_search',
+        query: lib.query,
+        page,
+        request_id: ++lib.requestId,
+        category: categoryFilter.value,
+        resolution: document.getElementById('f-res').value,
+        ratio: document.getElementById('f-ratio').value,
       });
     } else if (lib.src === 'steam') {
       showNotice('Procurando wallpapers do Wallpaper Engine na sua Steam...');
@@ -799,7 +819,12 @@
     communityCard.classList.toggle('hidden', src !== 'community');
     steamAll.classList.toggle('hidden', src !== 'steam');
     queryInput.placeholder = 'Buscar imagens (ex: cyberpunk, floresta)...';
-    document.getElementById('lib-filters').classList.toggle('hidden', src !== 'wallhaven');
+    const showFilters = src === 'wallhaven' || src === 'hysperwal';
+    document.getElementById('lib-filters').classList.toggle('hidden', !showFilters);
+    document.getElementById('f-sort').classList.toggle('hidden', src === 'hysperwal');
+    categoryFilter.replaceChildren(...(src === 'hysperwal'
+      ? [new Option('Categoria: todas', ''), ...hysperwalCategories.map((name) => new Option(name, name))]
+      : wallhavenCategories.map((option) => option.cloneNode(true))));
     loadLib(1);
   }
 
@@ -834,13 +859,20 @@
 
   window.__HYSPERWAL_ONLINE_RESULTS = (p) => {
     if (p.provider !== lib.src || p.query !== lib.query || p.page !== lib.page) return; // resposta atrasada
+    if (p.provider === 'hysperwal' && p.request_id !== lib.requestId) return;
     lib.busy = false;
-    if (!p.ok) { showNotice(p.error || 'Falha ao buscar.', true); return; }
+    if (!p.ok) {
+      const retry = p.provider === 'hysperwal' ? ' Clique em Buscar para tentar novamente.' : '';
+      showNotice((p.error || 'Falha ao buscar.') + retry, true);
+      return;
+    }
     hideNotice();
-    if (p.items.length === 0 && p.page === 1) showNotice('Nada encontrado para essa busca.');
+    if (p.items.length === 0 && p.page === 1) {
+      showNotice(p.has_more ? 'Nenhum resultado nesta página. Carregue mais para continuar.' : 'Nada encontrado para essa busca.');
+    }
     const fresh = p.items.filter((e) => !lib.seen.has(e.id) && lib.seen.add(e.id));
     addOnlineCards(p.provider, fresh);
-    lib.end = p.items.length === 0;
+    lib.end = p.provider === 'hysperwal' ? !p.has_more : p.items.length === 0;
     libMore.classList.toggle('hidden', lib.end);
   };
 
