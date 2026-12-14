@@ -442,6 +442,42 @@
     <!-- Alça discreta de redimensionamento -->
     <div class="resize-grip" id="resize-grip" title="Redimensionar"></div>
 
+    <div class="wallpaper-viewer hidden" id="wallpaper-viewer" aria-hidden="true">
+      <section class="viewer-shell" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+        <aside class="viewer-sidebar">
+          <div class="viewer-topline">
+            <span class="viewer-brand"><i></i> HYSPERWAL</span>
+            <button class="icon-mini-btn viewer-close" id="viewer-close" type="button" aria-label="Fechar prévia" title="Fechar">×</button>
+          </div>
+          <div class="viewer-copy">
+            <span class="card-kicker" id="viewer-kind">PRÉVIA DO WALLPAPER</span>
+            <h2 id="viewer-title">—</h2>
+            <p id="viewer-meta"></p>
+          </div>
+          <div class="viewer-actions">
+            <button class="glass-btn primary full" id="viewer-apply" type="button">Usar como wallpaper</button>
+            <button class="glass-btn full" id="viewer-windows" type="button">Definir no Windows</button>
+            <div class="viewer-quick-actions">
+              <button class="glass-btn viewer-small" id="viewer-favorite" type="button">☆ Favoritar</button>
+              <button class="glass-btn viewer-small subtle" id="viewer-reveal" type="button">Abrir pasta</button>
+            </div>
+          </div>
+          <div class="viewer-footnote">
+            <span class="viewer-live-dot"></span>
+            <span>Prévia da sua biblioteca</span>
+          </div>
+        </aside>
+        <div class="viewer-stage">
+          <div class="viewer-stage-media" id="viewer-media"></div>
+          <div class="viewer-stage-shade"></div>
+          <div class="viewer-stage-caption">
+            <span id="viewer-stage-title">HYSPERWAL / WALLPAPER</span>
+            <span id="viewer-stage-kind">PRÉVIA</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- Overlay de Arrastar e Soltar -->
     <div class="drop-overlay hidden" id="drop-overlay">
       <div class="glass-card drop-modal">

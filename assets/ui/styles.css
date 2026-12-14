@@ -378,35 +378,50 @@ html, body {
 
 .wallpaper-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 13px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
 }
 
 .wp-card {
   position: relative;
-  border-radius: 20px;
+  border-radius: 22px;
   overflow: hidden;
-  background: rgba(14, 15, 18, 0.72);
-  backdrop-filter: blur(22px) brightness(0.55);
-  -webkit-backdrop-filter: blur(22px) brightness(0.55);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(0, 0, 0, 0.25);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.12), transparent 60%), rgba(8, 9, 11, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 30px rgba(0, 0, 0, 0.32);
   cursor: pointer;
-  transition: transform 0.28s var(--spring), border-color 0.22s ease, box-shadow 0.28s ease;
+  --mx: 50%;
+  --my: 0%;
+  transition: transform 0.32s var(--spring), border-color 0.26s ease, box-shadow 0.32s ease;
+}
+.wp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255,255,255,.24), transparent 68%);
+  transition: opacity .32s ease;
 }
 .wp-card:hover {
-  transform: translateY(-4px) scale(1.015);
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 18px 34px rgba(0, 0, 0, 0.38);
+  transform: translateY(-5px) scale(1.012);
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 22px 42px rgba(0, 0, 0, 0.48);
+}
+.wp-card:hover::before,
+.wp-card:focus-within::before {
+  opacity: 1;
 }
 .wp-card.active {
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2), 0 16px 36px rgba(0, 0, 0, 0.42);
+  border-color: rgba(255,255,255,.92);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.15), 0 0 28px rgba(255,255,255,.16), 0 18px 38px rgba(0,0,0,.42);
 }
 
 .wp-thumb {
   position: relative;
-  height: 112px;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #111;
 }
@@ -422,6 +437,32 @@ html, body {
 .wp-card:hover .wp-thumb video {
   transform: scale(1.06);
 }
+
+.wp-open-preview {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 999px;
+  background: rgba(0,0,0,.68);
+  color: #fff;
+  font: 650 11px "Segoe UI", sans-serif;
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity .22s ease, transform .28s var(--spring), background .2s ease;
+}
+.wp-open-preview svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.wp-open-preview:hover { background: rgba(255,255,255,.92); color: #08090b; }
+.wp-card:hover .wp-open-preview,
+.wp-card:focus-within .wp-open-preview { opacity: 1; transform: translateY(0); }
+.wp-card:focus-within { outline: 2px solid rgba(255,255,255,.75); outline-offset: 3px; }
 
 .wp-shader-thumb {
   width: 100%;
@@ -476,7 +517,8 @@ html, body {
 }
 
 .wp-footer {
-  padding: 10px 12px;
+  min-height: 68px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -487,8 +529,8 @@ html, body {
   min-width: 0;
 }
 .wp-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -496,6 +538,7 @@ html, body {
 .wp-sub {
   font-size: 11px;
   color: var(--text-muted);
+  margin-top: 3px;
 }
 
 .wp-actions {
@@ -509,6 +552,7 @@ html, body {
   opacity: 1;
   transform: translateY(0);
 }
+.wp-card:focus-within .wp-actions { opacity: 1; transform: translateY(0); }
 
 .icon-mini-btn {
   width: 26px;
@@ -524,6 +568,129 @@ html, body {
 }
 .icon-mini-btn:hover { background: rgba(255, 255, 255, 0.3); transform: scale(1.08); }
 .icon-mini-btn.danger:hover { background: rgba(255, 92, 92, 0.78); }
+
+/* ===== PREVIA EXPANSIVA DO WALLPAPER ===== */
+.wallpaper-viewer {
+  position: absolute;
+  inset: var(--altura-topo) 0 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0,0,0,.76);
+  backdrop-filter: blur(16px) saturate(115%);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  animation: viewerFadeIn .24s ease both;
+}
+.wallpaper-viewer.hidden { display: none; }
+.viewer-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(255px, 0.72fr) minmax(0, 1.7fr);
+  width: min(1120px, 100%);
+  height: min(650px, 100%);
+  min-height: 360px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: 28px;
+  background: rgba(8,9,11,.96);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), 0 30px 90px rgba(0,0,0,.72), 0 0 0 1px rgba(255,255,255,.08);
+  animation: viewerExpand .46s var(--spring) both;
+  --mx: 50%;
+  --my: 0%;
+}
+.viewer-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--mx) var(--my), rgba(255,255,255,.12), transparent 72%);
+}
+.viewer-sidebar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px;
+  background: radial-gradient(120% 50% at 0% 0%,rgba(255,255,255,.12),transparent 65%), linear-gradient(160deg,rgba(255,255,255,.075),rgba(0,0,0,.42));
+  border-right: 1px solid rgba(255,255,255,.16);
+}
+.viewer-topline { display: flex; align-items: center; justify-content: space-between; }
+.viewer-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.viewer-brand i, .viewer-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px rgba(255,255,255,.9); }
+.viewer-close { width: 32px; height: 32px; font-size: 19px; line-height: 1; }
+.viewer-copy { margin-top: auto; padding: 34px 0 20px; }
+.viewer-copy .card-kicker { color: rgba(255,255,255,.62); }
+.viewer-copy h2 { margin: 10px 0 8px; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.08; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.viewer-copy p { color: rgba(255,255,255,.66); font-size: 12px; line-height: 1.55; }
+.viewer-actions { display: flex; flex-direction: column; gap: 9px; }
+.viewer-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.viewer-small { min-width: 0; padding: 9px 10px; font-size: 11px; }
+.viewer-footnote { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 22px; color: rgba(255,255,255,.55); font-size: 10px; letter-spacing: .04em; }
+.viewer-live-dot { width: 6px; height: 6px; }
+.viewer-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #050505;
+  isolation: isolate;
+}
+.viewer-stage::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: 3;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 19px;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 30px rgba(255,255,255,.06);
+  transition: inset .45s var(--spring), border-color .3s ease, box-shadow .3s ease;
+}
+.viewer-shell:hover .viewer-stage::after { inset: 7px; border-color: rgba(255,255,255,.58); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 0 42px rgba(255,255,255,.12); }
+.viewer-stage-media { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.viewer-stage-media > img,
+.viewer-stage-media > video,
+.viewer-stage-media > .wp-shader-thumb,
+.viewer-stage-media > .viewer-html-preview { width: 100%; height: 100%; object-fit: contain; display: block; }
+.viewer-stage-media > img,
+.viewer-stage-media > video { background: #050505; }
+.viewer-stage-media > img,
+.viewer-stage-media > video { object-fit: cover; }
+.viewer-stage-media > .wp-shader-thumb { position: absolute; inset: 0; }
+.viewer-html-preview { display: grid !important; place-content: center; gap: 10px; text-align: center; padding: 32px; color: rgba(255,255,255,.8); background: radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.18),transparent 50%),#08090b; }
+.viewer-html-preview strong { font-size: 15px; }
+.viewer-html-preview span { color: rgba(255,255,255,.55); font-size: 12px; }
+.viewer-stage-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg,rgba(0,0,0,.18),transparent 24%,transparent 68%,rgba(0,0,0,.58)); }
+.viewer-stage-caption { position: absolute; z-index: 4; left: 28px; right: 28px; bottom: 25px; display: flex; justify-content: space-between; gap: 12px; color: rgba(255,255,255,.8); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-shadow: 0 1px 8px #000; }
+.viewer-stage-caption span:last-child { color: rgba(255,255,255,.58); }
+@keyframes viewerFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes viewerExpand {
+  from { opacity: 0; transform: translateY(18px) scale(.93); clip-path: inset(8% 7% 8% 7% round 36px); }
+  to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 round 28px); }
+}
+@media (max-width: 760px) {
+  .wallpaper-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .wp-actions { opacity: 1; transform: none; }
+  .wp-open-preview { opacity: 1; transform: none; }
+  .wallpaper-viewer { padding: 10px; }
+  .viewer-shell { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; height: 100%; min-height: 0; border-radius: 22px; }
+  .viewer-stage { grid-row: 1; min-height: 0; }
+  .viewer-sidebar { grid-row: 2; padding: 14px 18px; border-right: 0; border-top: 1px solid rgba(255,255,255,.16); }
+  .viewer-copy { margin: 0; padding: 10px 0 12px; }
+  .viewer-copy h2 { margin: 5px 0 4px; font-size: 20px; }
+  .viewer-footnote { display: none; }
+  .viewer-actions { gap: 7px; }
+  .viewer-quick-actions { display: flex; }
+  .viewer-small { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-viewer, .viewer-shell { animation-duration: .01ms; }
+  .viewer-stage::after, .wp-card, .wp-open-preview { transition-duration: .01ms; }
+}
 
 /* ===== LAYOUT TWO-COL & AJUSTES ===== */
 .two-col {

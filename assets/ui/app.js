@@ -23,6 +23,10 @@
   // ===== Controles da Janela (arrastar, minimizar, maximizar, fechar, redimensionar) =====
   const janela = document.getElementById('janela');
   const dragBar = document.getElementById('drag-bar');
+  const wallpaperViewer = document.getElementById('wallpaper-viewer');
+  const viewerMedia = document.getElementById('viewer-media');
+  let viewerItemId = null;
+  let viewerTrigger = null;
 
   dragBar.addEventListener('mousedown', (e) => {
     if (e.target.closest('.botoes')) return;
@@ -40,6 +44,43 @@
   document.getElementById('btn-mute-big').onclick = () => ipc({ type: 'toggle_mute' });
   document.getElementById('btn-quick-pause').onclick = () => ipc({ type: 'toggle_pause' });
   document.getElementById('btn-toggle-pause-big').onclick = () => ipc({ type: 'toggle_pause' });
+  document.getElementById('viewer-close').onclick = closeWallpaperViewer;
+  wallpaperViewer.addEventListener('click', (event) => {
+    if (event.target === wallpaperViewer) closeWallpaperViewer();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (wallpaperViewer.classList.contains('hidden')) return;
+    if (event.key === 'Escape') {
+      closeWallpaperViewer();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const buttons = Array.from(wallpaperViewer.querySelectorAll('button:not(.hidden):not([disabled])'));
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+  document.getElementById('viewer-apply').onclick = () => {
+    if (!viewerItemId) return;
+    ipc({ type: 'select_wallpaper', id: viewerItemId });
+    closeWallpaperViewer();
+  };
+  document.getElementById('viewer-windows').onclick = () => {
+    if (viewerItemId) ipc({ type: 'set_windows_wallpaper', id: viewerItemId });
+  };
+  document.getElementById('viewer-favorite').onclick = () => {
+    if (viewerItemId) ipc({ type: 'toggle_favorite', id: viewerItemId });
+  };
+  document.getElementById('viewer-reveal').onclick = () => {
+    if (viewerItemId) ipc({ type: 'reveal_file', id: viewerItemId });
+  };
 
   document.getElementById('resize-grip').addEventListener('mousedown', (e) => {
     if (e.button === 0) ipc({ type: 'resize' });
@@ -47,7 +88,7 @@
 
   // ===== Specular Mouse Tracking nos Cards Liquid Glass =====
   document.addEventListener('mousemove', (e) => {
-    const card = e.target.closest('.glass-card');
+    const card = e.target.closest('.glass-card, .wp-card, .viewer-shell');
     if (!card) return;
     const r = card.getBoundingClientRect();
     card.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -371,6 +412,76 @@
     return `http://127.0.0.1:${state.stream_port}/media/${encodeURIComponent(item.id)}`;
   }
 
+  function closeWallpaperViewer() {
+    wallpaperViewer.classList.add('hidden');
+    wallpaperViewer.setAttribute('aria-hidden', 'true');
+    viewerMedia.replaceChildren();
+    viewerItemId = null;
+    const trigger = viewerTrigger;
+    viewerTrigger = null;
+    if (trigger && trigger.isConnected) trigger.focus();
+  }
+
+  function syncWallpaperViewer() {
+    if (!viewerItemId || !state.config) return;
+    const item = state.config.items.find((entry) => entry.id === viewerItemId);
+    if (!item) {
+      closeWallpaperViewer();
+      return;
+    }
+    document.getElementById('viewer-favorite').textContent = item.favorite ? '★ Favoritado' : '☆ Favoritar';
+    document.getElementById('viewer-apply').textContent =
+      item.id === state.config.active_wallpaper_id ? 'Wallpaper em uso' : 'Usar como wallpaper';
+    document.getElementById('viewer-stage-kind').textContent =
+      item.id === state.config.active_wallpaper_id ? 'ATIVO' : kindLabel(item.kind).toUpperCase();
+  }
+
+  function openWallpaperViewer(item, trigger) {
+    viewerItemId = item.id;
+    viewerTrigger = trigger;
+    document.getElementById('viewer-title').textContent = item.title;
+    document.getElementById('viewer-kind').textContent = `${kindLabel(item.kind)} / PRÉVIA`;
+    document.getElementById('viewer-meta').textContent =
+      `${formatBytes(item.file_size_bytes)}${ORIGIN_LABEL[item.origin] ? ` · ${ORIGIN_LABEL[item.origin]}` : ''}`;
+    document.getElementById('viewer-stage-title').textContent = `HYSPERWAL / ${item.title}`.toUpperCase();
+    const windowsButton = document.getElementById('viewer-windows');
+    const revealButton = document.getElementById('viewer-reveal');
+    windowsButton.classList.toggle('hidden', item.kind !== 'image');
+    revealButton.classList.toggle('hidden', !!item.builtin);
+    viewerMedia.replaceChildren();
+
+    if (item.kind === 'shader') {
+      const shader = document.createElement('div');
+      shader.className = `wp-shader-thumb ${item.source}`;
+      viewerMedia.appendChild(shader);
+    } else if (item.kind === 'image' || item.kind === 'animated_image') {
+      const image = document.createElement('img');
+      image.src = mediaUrlForItem(item);
+      image.alt = item.title;
+      image.decoding = 'async';
+      viewerMedia.appendChild(image);
+    } else if (item.kind === 'video') {
+      const video = document.createElement('video');
+      video.src = mediaUrlForItem(item);
+      video.muted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.controls = true;
+      video.playsInline = true;
+      viewerMedia.appendChild(video);
+    } else {
+      const preview = document.createElement('div');
+      preview.className = 'viewer-html-preview';
+      preview.innerHTML = '<strong>Wallpaper interativo</strong><span>Ative para visualizar no desktop.</span>';
+      viewerMedia.appendChild(preview);
+    }
+
+    syncWallpaperViewer();
+    wallpaperViewer.classList.remove('hidden');
+    wallpaperViewer.setAttribute('aria-hidden', 'false');
+    document.getElementById('viewer-close').focus();
+  }
+
   function renderGallery() {
     const grid = document.getElementById('wallpaper-grid');
     if (!state.config) return;
@@ -412,6 +523,17 @@
         sh.className = 'wp-shader-thumb aurora_dark';
         thumb.appendChild(sh);
       }
+
+      const previewButton = document.createElement('button');
+      previewButton.className = 'wp-open-preview';
+      previewButton.type = 'button';
+      previewButton.setAttribute('aria-label', `Abrir prévia de ${item.title}`);
+      previewButton.innerHTML = '<svg viewBox="0 0 20 20"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Prévia</span>';
+      previewButton.onclick = (event) => {
+        event.stopPropagation();
+        openWallpaperViewer(item, previewButton);
+      };
+      thumb.appendChild(previewButton);
 
       const badges = document.createElement('div');
       badges.className = 'wp-badges';
@@ -976,6 +1098,7 @@
     state = payload;
     renderGallery();
     renderPreviewBox();
+    syncWallpaperViewer();
     syncInputsFromConfig();
     updateTelemetryUI(state.telemetry);
   };

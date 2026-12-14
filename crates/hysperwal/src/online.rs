@@ -46,7 +46,7 @@ const MAX_DOWNLOAD_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 
 fn agent() -> ureq::Agent {
     let tls = ureq::tls::TlsConfig::builder()
-        .provider(ureq::tls::TlsProvider::NativeTls)
+        .provider(ureq::tls::TlsProvider::Rustls)
         .build();
     let cfg = ureq::Agent::config_builder()
         .tls_config(tls)

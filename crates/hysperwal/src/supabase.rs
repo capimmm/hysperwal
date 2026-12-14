@@ -50,7 +50,7 @@ struct WallpaperRow {
 
 fn api_agent() -> ureq::Agent {
     let tls = ureq::tls::TlsConfig::builder()
-        .provider(ureq::tls::TlsProvider::NativeTls)
+        .provider(ureq::tls::TlsProvider::Rustls)
         .build();
     let config = ureq::Agent::config_builder()
         .tls_config(tls)
@@ -490,5 +490,14 @@ mod tests {
             thumbnail_url("https://ik.imagekit.io/hysperwal/test.png?x=1"),
             "https://ik.imagekit.io/hysperwal/test.png?x=1&tr=w-480,q-75"
         );
+    }
+
+    #[test]
+    #[ignore = "requires network access to Supabase"]
+    fn supabase_rest_tls_smoke_test() {
+        let url = format!("{PROJECT_URL}/rest/v1/wallpapers?select=public_id&limit=1");
+        let response = get_json(&url).expect("Supabase REST request should succeed over TLS");
+        let _: Vec<serde_json::Value> =
+            serde_json::from_str(&response).expect("Supabase should return a JSON array");
     }
 }

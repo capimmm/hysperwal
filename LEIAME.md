@@ -6,6 +6,7 @@
 
 ## Compilar no seu PC
 De dois cliques em `build.bat` (precisa do Rust). Saida em `dist\`: `hysperwal.exe` e `Hysperwal-Setup.exe`.
+As conexoes HTTPS usam Rustls com raizes WebPKI e validacao de certificados habilitada.
 
 ## Novidades da 1.2
 - Renomeado para Hysperwal, logo novo e simples. Suas configuracoes antigas sao copiadas sozinhas.
