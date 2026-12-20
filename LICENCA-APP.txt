@@ -1,0 +1,35 @@
+HYSPERWAL — LICENÇA DE USO E TERMOS DO APLICATIVO
+Versão 1.0 · Dezembro de 2026
+
+Leia com atenção. Ao instalar ou usar o Hysperwal você concorda com estes termos. Se não concordar, não instale o programa.
+
+1. O QUE É CONCEDIDO
+Você recebe uma licença pessoal, gratuita, não exclusiva e intransferível para instalar e usar o Hysperwal nos seus computadores, para uso pessoal ou interno.
+
+2. O QUE NÃO É PERMITIDO
+Sem autorização escrita do autor, você não pode:
+ a) copiar, redistribuir, hospedar, vender, alugar, sublicenciar ou publicar o Hysperwal (instalador, programa, código ou qualquer parte dele), original ou modificado;
+ b) apresentar o Hysperwal, o código, o visual, o nome, o logotipo, o ícone ou os textos como se fossem seus, nem remover avisos de autoria e créditos;
+ c) clonar o aplicativo, a biblioteca ou o site para publicar um produto igual ou parecido;
+ d) descompilar, fazer engenharia reversa, extrair ou reaproveitar o código, os recursos visuais ou os dados do programa, exceto quando a lei permitir expressamente;
+ e) usar o programa para violar direitos de terceiros, burlar proteções, ou distribuir conteúdo pirata ou sem permissão;
+ f) usar o nome e a marca "Hysperwal" para identificar produtos, serviços ou sites que não sejam os oficiais.
+
+3. WALLPAPERS E CONTEÚDO DE TERCEIROS
+Cada wallpaper, imagem, vídeo ou shader pertence a quem o criou. Os itens baixados da biblioteca servem para uso pessoal: não revenda, não republique como se fosse seu e mantenha o crédito do autor ao compartilhar. Você é o responsável pelos arquivos que adiciona ao programa. O código do site é regido pela licença indicada em https://www.hysperwal.com/licenca/.
+
+4. PRIVACIDADE
+O programa guarda suas configurações no seu computador. Veja como os dados são tratados em https://www.hysperwal.com/privacidade/.
+
+5. SEM GARANTIA
+O Hysperwal é fornecido "como está", sem garantias de qualquer tipo. O autor não se responsabiliza por perdas ou danos decorrentes do uso do programa, na extensão permitida pela lei.
+
+6. ENCERRAMENTO
+Se você descumprir estes termos, a licença termina automaticamente e você deve desinstalar o programa e apagar as cópias que tiver.
+
+7. CONTATO E TERMOS COMPLETOS
+Termos de Uso: https://www.hysperwal.com/termos/
+Licença: https://www.hysperwal.com/licenca/
+Privacidade: https://www.hysperwal.com/privacidade/
+
+© 2026 capimmm (Hysperwal). Todos os direitos reservados.
