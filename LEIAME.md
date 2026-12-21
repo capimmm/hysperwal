@@ -1,7 +1,7 @@
-# Hysperwal 1.3
+# Hysperwal 1.8.3
 
 ## Instalar
-Aba **Actions > Build Hysperwal > Run workflow** no GitHub (ou crie uma tag `v1.3.0`) e baixe `Hysperwal-Setup.exe`
+Aba **Actions > Build Hysperwal > Run workflow** no GitHub (ou crie uma tag `v1.8.3`) e baixe `Hysperwal-Setup.exe`
 (instalador com o app dentro) ou `hysperwal.exe`. No PC: `build.bat` gera os dois em `dist\`.
 
 ## Novidades da 1.3
